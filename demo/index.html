@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork | Sample orders</title>
+<style>
+*{box-sizing:border-box}body{background:#edf3fa;color:#17283e;font:16px/1.6 system-ui;margin:0}
+main{max-width:470px;margin:9vh auto;padding:34px;background:white;border-radius:18px;box-shadow:0 12px 40px #20365910}
+small{color:#2457d6;font-weight:700;letter-spacing:.09em}h1{margin:.35em 0}
+label{display:block;font-weight:600;margin:18px 0}
+select,input,button{font:inherit;width:100%;padding:11px;border:1px solid #ccd5e5;border-radius:8px;background:white}
+button{background:#204fc2;color:white;cursor:pointer;font-weight:600}button:disabled{opacity:.6}
+[role=alert]{color:#ac2431}output{display:block;font-weight:600;margin-top:16px}
+</style>
+<main>
+<small>FIELDWORK / DEMO STORE</small>
+<h1>New order</h1>
+<form>
+<label>Product
+<select data-cy="sku"><option value="MUG">Studio mug · $12.99</option><option value="NOTEBOOK">Notebook · $7.50</option></select>
+</label>
+<label>Quantity (1–10)
+<input data-cy="quantity" type="number" min="1" max="10" required value="1">
+</label>
+<button data-cy="submit">Place order</button>
+</form>
+<output data-cy="receipt"></output>
+<p role="alert" data-cy="error"></p>
+</main>
+<script>
+const field = name => document.querySelector('[data-cy="' + name + '"]')
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault()
+  field('submit').disabled = true
+  field('receipt').textContent = field('error').textContent = ''
+  try {
+    const response = await fetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sku: field('sku').value, quantity: Number(field('quantity').value) })
+    })
+    if (!response.ok) throw new Error('Order rejected')
+    const order = await response.json()
+    field('receipt').textContent = 'Order confirmed · $' + (order.totalCents / 100).toFixed(2)
+  } catch {
+    field('error').textContent = 'Unable to place order. Please try again.'
+  } finally {
+    field('submit').disabled = false
+  }
+}
+</script>
+</html>
