@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "commonjs", "strict": true, "esModuleInterop": true,
+    "types": ["cypress", "node"], "skipLibCheck": true, "noEmit": true
+  },
+  "include": ["cypress/**/*.ts", "cypress.config.ts"]
+}

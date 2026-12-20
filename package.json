@@ -1,0 +1,31 @@
+{
+  "name": "cypress-typescript-framework",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "start": "node demo/server.mjs",
+    "check": "tsc --noEmit && node --test demo/server.test.mjs",
+    "test": "npm run check && node runner.mjs",
+    "test:api": "node runner.mjs api",
+    "test:ui": "node runner.mjs ui",
+    "test:chrome": "node runner.mjs all chrome",
+    "open": "node runner.mjs open",
+    "perf:smoke": "bash k6/run.sh smoke",
+    "perf:load": "bash k6/run.sh load",
+    "test:smoke": "node runner.mjs smoke",
+    "test:sanity": "node runner.mjs sanity",
+    "test:integration": "node runner.mjs integration",
+    "test:display": "node runner.mjs display",
+    "test:accessibility": "node runner.mjs accessibility",
+    "test:regression": "node runner.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "axe-core": "4.10.3",
+    "cypress": "15.21.2",
+    "typescript": "5.9.3"
+  }
+}
