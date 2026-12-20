@@ -1,0 +1,26 @@
+version: 2.1
+jobs:
+  cypress:
+    docker:
+      - image: cimg/node:22.16-browsers
+    steps:
+      - checkout
+      - run: npm ci
+      - run: npm test
+      - store_test_results:
+          path: reports
+      - store_artifacts:
+          path: cypress/screenshots
+  performance:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - run: bash k6/run.sh smoke
+      - store_artifacts:
+          path: reports
+workflows:
+  quality:
+    jobs:
+      - cypress
+      - performance
