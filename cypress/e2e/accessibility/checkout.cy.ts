@@ -1,14 +1,17 @@
-import axe from 'axe-core'
+import type axe from 'axe-core'
 import { checkout } from '../../support/checkout'
 
 function scan() {
-  cy.document().then(doc => {
-    const script = doc.createElement('script')
-    script.textContent = axe.source
-    doc.head.appendChild(script)
-    const win = doc.defaultView as unknown as Window & { axe: typeof axe }
-    return win.axe.run(doc, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+  // Load the browser distribution without passing it through the spec bundler.
+  cy.readFile<string>('node_modules/axe-core/axe.min.js', 'utf8').then(source => {
+    return cy.document().then(doc => {
+      const script = doc.createElement('script')
+      script.textContent = source
+      doc.head.appendChild(script)
+      const win = doc.defaultView as unknown as Window & { axe: typeof axe }
+      return win.axe.run(doc, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+      })
     })
   }).then(results => {
     const issues = results.violations.map(v => ({
@@ -25,7 +28,7 @@ describe('Accessibility | checkout', () => {
     scan()
   })
 
-  it('announces a failed submission and scans the error state', () => {
+  it('exposes a failed submission as an alert and scans the error state', () => {
     cy.intercept('POST', '/api/orders', { statusCode: 503, fixture: 'unavailable.json' })
     checkout.submit()
     cy.get('[role="alert"]').should('be.visible').and('contain.text', 'Please try again')
@@ -38,7 +41,7 @@ describe('Accessibility | checkout', () => {
     cy.focused().should('have.attr', 'data-cy', 'quantity')
     cy.press(Cypress.Keyboard.Keys.TAB)
     cy.focused().should('have.attr', 'data-cy', 'submit')
-    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.focused().type('{enter}')
     checkout.receipt().should('contain.text', '$12.99')
   })
 })
